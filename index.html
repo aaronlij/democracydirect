@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DemocracyDirect</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-blue': '#0A2463',
+                        'brand-purple': '#B4A6FF',
+                        'brand-light': '#F0F2F5',
+                        'brand-dark': '#121212',
+                    },
+                    fontFamily: {
+                        serif: ['"Instrument Serif"', 'serif'],
+                        sans: ['Helvetica Neue', 'Helvetica', 'Arial', 'sans-serif'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 3s linear infinite',
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom Styles -->
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .dd-logo {
+            font-family: "Instrument Serif", serif;
+            font-weight: 700;
+            font-style: normal;
+            font-size: 1.75rem;
+            letter-spacing: -2px;
+            color: #B4A6FF;
+        }
+        .title-font {
+            font-family: "Instrument Serif", serif;
+            font-weight: 700;
+        }
+        /* Custom scrollbar for a more modern look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #B4A6FF; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9d8de0; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-brand-light text-brand-dark">
+
+    <div id="app-container" class="max-w-7xl mx-auto">
+        <!-- Global Loading Spinner -->
+        <div id="global-loader" class="min-h-screen flex items-center justify-center p-4">
+             <div class="text-center">
+                <div class="dd-logo animate-pulse-fast">DD</div>
+                <p class="mt-2 text-gray-600">Initializing DemocracyDirect...</p>
+            </div>
+        </div>
+
+        <!-- Initial Address Entry View -->
+        <div id="address-view" class="hidden min-h-screen flex items-center justify-center p-4">
+            <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 text-center">
+                <div class="dd-logo mb-2">DD</div>
+                <h1 class="title-font text-3xl md:text-4xl text-brand-blue mb-2">DemocracyDirect</h1>
+                <p class="text-gray-600 mb-8">Your direct line to democracy. Find who represents you.</p>
+                <div class="space-y-4">
+                    <input type="text" id="address-input" placeholder="Enter your full address" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-purple focus:border-transparent transition">
+                    <button id="find-reps-btn" class="w-full bg-brand-purple text-white font-bold py-3 px-4 rounded-lg hover:opacity-90 transition-transform transform hover:scale-105 shadow-lg flex items-center justify-center">
+                        <span id="find-reps-btn-text">Find My Representatives</span>
+                        <svg id="find-reps-loader" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                    </button>
+                </div>
+                 <p class="text-xs text-gray-400 mt-6">We respect your privacy. Your address is only used to find your districts.</p>
+            </div>
+        </div>
+
+        <!-- Main App View -->
+        <div id="main-view" class="hidden min-h-screen">
+            <!-- Header -->
+            <header class="bg-brand-blue shadow-md sticky top-0 z-40 p-4 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="dd-logo">DD</div>
+                    <h1 class="title-font text-2xl text-white hidden sm:block">DemocracyDirect</h1>
+                </div>
+                <div>
+                     <button id="settings-btn" class="text-white hover:text-brand-purple transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard / Rep List -->
+            <div id="dashboard-view" class="p-4 md:p-6">
+                 <h2 class="title-font text-3xl text-brand-blue mb-1">Your Representatives</h2>
+                 <p id="user-location" class="text-gray-500 mb-4"></p>
+                 <div id="reps-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Cards injected here -->
+                 </div>
+            </div>
+            
+            <!-- Representative Detail View -->
+            <div id="rep-detail-view" class="hidden">
+                 <div class="p-4 md:p-6">
+                    <button id="back-to-dashboard-btn" class="flex items-center text-brand-blue font-semibold hover:text-brand-purple transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+                        Back to Dashboard
+                    </button>
+                 </div>
+                <div class="relative">
+                    <img id="rep-banner" src="" alt="Representative Banner" class="w-full h-48 md:h-64 object-cover bg-gray-200">
+                    <div class="absolute bottom-0 left-0 right-0 p-4 md:p-6 bg-gradient-to-t from-black/70 to-transparent">
+                         <div class="flex items-end space-x-4">
+                            <img id="rep-pfp" src="" alt="Representative Profile Picture" class="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white shadow-lg -mb-12 md:-mb-16 bg-gray-300">
+                            <div>
+                                <h2 id="rep-name" class="title-font text-2xl md:text-4xl text-white"></h2>
+                                <p id="rep-title" class="text-white/90 font-medium"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 md:p-6 mt-12 md:mt-16">
+                     <div class="border-b border-gray-200 mb-6">
+                        <nav id="rep-tabs" class="-mb-px flex space-x-6" aria-label="Tabs"></nav>
+                     </div>
+                    <div id="rep-tab-content"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Poll Modal -->
+        <div id="poll-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+             <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                <div class="p-6 border-b sticky top-0 bg-white z-10">
+                    <div class="flex justify-between items-center">
+                        <h3 class="title-font text-2xl text-brand-blue">Legislative Poll</h3>
+                         <button id="close-modal-btn" class="text-gray-400 hover:text-gray-700">
+                             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                         </button>
+                    </div>
+                </div>
+                <div id="poll-modal-content" class="p-6 space-y-6"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // --- FIREBASE IMPORTS ---
+        // In a real project, use the latest SDK versions.
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, onSnapshot, serverTimestamp, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        
+        // --- GLOBAL STATE ---
+        let db, auth, app;
+        let userId = null;
+        let forumUnsubscribe = null; // To detach Firestore listener
+
+        // --- MOCK API DATA (Replace with real API calls) ---
+        // This simulates the data you'd get from Google Civic Info API or similar.
+        const mockApiData = {
+            reps: [
+                { id: 1, name: "Senator Evelyn Reed", title: "U.S. Senator for New York", party: "Democrat", district: "Statewide", profilePic: "https://images.unsplash.com/photo-1580128660010-fd027e1e587a?q=80&w=800&auto=format&fit=crop", bannerImg: "https://images.unsplash.com/photo-1542224234-4b42c019d86a?q=80&w=1200&auto=format&fit=crop" },
+                { id: 2, name: "Rep. Marcus Thorne", title: "U.S. Representative, NY-12", party: "Republican", district: "New York's 12th Congressional District", profilePic: "https://images.unsplash.com/photo-1615109398623-88346a601842?q=80&w=800&auto=format&fit=crop", bannerImg: "https://images.unsplash.com/photo-1600275669283-8a2b5358055b?q=80&w=1200&auto=format&fit=crop" },
+                { id: 3, name: "Javier Morales", title: "NYC Council Member, District 7", party: "Independent", district: "Manhattan Valley, Morningside Heights", profilePic: "https://images.unsplash.com/photo-1595152772835-219674b2a8a6?q=80&w=800&auto=format&fit=crop", bannerImg: "https://images.unsplash.com/photo-1599227333229-7a701540e31e?q=80&w=1200&auto=format&fit=crop" }
+            ],
+            // In a real app, this data would be fetched from a non-partisan source based on the rep's ID.
+            content: {
+                "1": { bio: "Evelyn Reed has served the state for over a decade, focusing on economic development and environmental protection.", committees: ["Finance Committee", "Committee on Environment and Public Works"], contact: "221B Baker Street, Washington D.C.\n(202) 555-0189", social: { website: "#", twitter: "#" } },
+                "2": { bio: "Marcus Thorne is a former small business owner who is passionate about fiscal responsibility.", committees: ["Ways and Means Committee", "Small Business Committee"], contact: "456 Oak Avenue, Washington D.C.\n(202) 555-0145", social: { website: "#", twitter: "#" } },
+                "3": { bio: "Javier Morales is a community organizer and educator dedicated to improving local schools and parks.", committees: ["Education Committee", "Parks & Recreation"], contact: "1 City Hall Plaza, New York, NY\n(212) 555-0112", social: { website: "#", twitter: "#" } }
+            },
+            polls: [
+                { id: 101, repId: 1, billTitle: "H.R. 3684 - The Infrastructure Investment and Jobs Act", description: "An act to authorize funds for Federal-aid highways, highway safety programs, and transit programs.", repStance: "I plan to vote 'Yea' on this bill.", officialVote: 'Yea', constituentPoll: { Yea: 68, Nay: 30, Abstain: 2 } },
+                { id: 102, repId: 2, billTitle: "H.R. 5376 - The Inflation Reduction Act", description: "An act to provide for reconciliation pursuant to title II of S. Con. Res. 14.", repStance: "I will be voting 'Nay'. This bill includes too much wasteful spending.", officialVote: 'Nay', constituentPoll: { Yea: 55, Nay: 42, Abstain: 3 } },
+                { id: 103, repId: 2, billTitle: "H.R. 815 - National Security Supplemental", description: "A bill to provide supplemental appropriations for national security needs.", repStance: "I am listening to feedback from my constituents.", officialVote: null, constituentPoll: null }
+            ]
+        };
+
+        // --- DOM ELEMENTS ---
+        const DOMElements = {
+            loader: document.getElementById('global-loader'),
+            addressView: document.getElementById('address-view'),
+            mainView: document.getElementById('main-view'),
+            dashboardView: document.getElementById('dashboard-view'),
+            repDetailView: document.getElementById('rep-detail-view'),
+            addressInput: document.getElementById('address-input'),
+            findRepsBtn: document.getElementById('find-reps-btn'),
+            findRepsBtnText: document.getElementById('find-reps-btn-text'),
+            findRepsLoader: document.getElementById('find-reps-loader'),
+            repsListContainer: document.getElementById('reps-list'),
+            backBtn: document.getElementById('back-to-dashboard-btn'),
+            userLocation: document.getElementById('user-location'),
+            pollModal: document.getElementById('poll-modal'),
+            closeModalBtn: document.getElementById('close-modal-btn'),
+        };
+
+        // --- APPLICATION LOGIC ---
+        
+        async function initFirebase() {
+            try {
+                // IMPORTANT: Replace this with your actual Firebase config object
+                const firebaseConfig = JSON.parse(window.__firebase_config || '{"apiKey":"AIzaSyA8VOTsQkqfY1kvkbVemdT2IvjJdZRNgkM","authDomain":"democracy-direct-app.firebaseapp.com","projectId":"democracy-direct-app","storageBucket":"democracy-direct-app.firebasestorage.app","messagingSenderId":"705386735735","appId":"1:705386735735:web:89526c47fd169e6d58fe72","measurementId":"G-LR6M7G9R9W"}');
+                
+                // A fallback config for local development if the placeholder isn't replaced.
+                // You must create a Firebase project and get your own config.
+                const fallbackConfig = {
+                    apiKey: "AIza...",
+                    authDomain: "your-project-id.firebaseapp.com",
+                    projectId: "your-project-id",
+                    storageBucket: "your-project-id.appspot.com",
+                    messagingSenderId: "...",
+                    appId: "..."
+                };
+                
+                const config = Object.keys(firebaseConfig).length > 0 ? firebaseConfig : fallbackConfig;
+                if (!config.apiKey || config.apiKey === "AIza...") {
+                    console.error("Firebase config is missing or incomplete! Please add your Firebase project's configuration.");
+                    DOMElements.loader.innerHTML = `<div class="text-center text-red-600">Firebase configuration is missing.<br>Please set it up to continue.</div>`;
+                    return;
+                }
+
+                app = initializeApp(config);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        await checkUserAddress();
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                });
+
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+                DOMElements.loader.textContent = "Error initializing application.";
+            }
+        }
+
+        async function checkUserAddress() {
+            const userDocRef = doc(db, "users", userId);
+            const userDoc = await getDoc(userDocRef);
+            if (userDoc.exists() && userDoc.data().address) {
+                const address = userDoc.data().address;
+                DOMElements.userLocation.textContent = `Showing representatives for: ${address}`;
+                // In a real app, you'd call an API with this address. Here we just use mock data.
+                renderDashboard(address);
+                switchView('main');
+            } else {
+                switchView('address');
+            }
+        }
+
+        async function saveUserAddress(address) {
+            setButtonLoading(true);
+            // Simulate API call to verify address and get reps
+            await new Promise(resolve => setTimeout(resolve, 1500)); 
+            
+            const userDocRef = doc(db, "users", userId);
+            await setDoc(userDocRef, { address: address }, { merge: true });
+            
+            setButtonLoading(false);
+            DOMElements.userLocation.textContent = `Showing representatives for: ${address}`;
+            renderDashboard(address);
+            switchView('main');
+        }
+
+        function renderDashboard(address) {
+            const reps = mockApiData.reps; // This would be the result of an API call with the address
+            DOMElements.repsListContainer.innerHTML = '';
+            reps.forEach(rep => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-xl shadow-lg overflow-hidden cursor-pointer transform hover:-translate-y-1 transition-transform duration-300';
+                card.dataset.repId = rep.id;
+                card.innerHTML = `
+                    <div class="relative">
+                        <img class="w-full h-32 object-cover" src="${rep.bannerImg}" onerror="this.onerror=null;this.src='https://placehold.co/600x200/0A2463/B4A6FF?text=Rep';" alt="${rep.name} banner">
+                        <img class="w-20 h-20 rounded-full border-4 border-white absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 shadow-md" src="${rep.profilePic}" onerror="this.onerror=null;this.src='https://placehold.co/150x150/F0F2F5/121212?text=PFP';" alt="${rep.name}">
+                    </div>
+                    <div class="pt-12 p-6 text-center">
+                        <h3 class="title-font text-xl text-brand-blue">${rep.name}</h3>
+                        <p class="text-gray-600 text-sm">${rep.title}</p>
+                    </div>
+                `;
+                card.addEventListener('click', () => showRepDetail(rep.id));
+                DOMElements.repsListContainer.appendChild(card);
+            });
+        }
+        
+        function showRepDetail(repId) {
+            const rep = mockApiData.reps.find(r => r.id == repId);
+            if (!rep) return;
+
+            // Unsubscribe from any previous forum listener to prevent data leaks
+            if (forumUnsubscribe) forumUnsubscribe();
+
+            document.getElementById('rep-banner').src = rep.bannerImg;
+            document.getElementById('rep-pfp').src = rep.profilePic;
+            document.getElementById('rep-name').textContent = rep.name;
+            document.getElementById('rep-title').textContent = rep.title;
+            
+            const tabs = ['Info', 'Polls', 'Forum', 'Contact'];
+            document.getElementById('rep-tabs').innerHTML = tabs.map((tab, index) => `
+                <button data-tab="${tab.toLowerCase()}" data-rep-id="${repId}" class="rep-tab ${index === 0 ? 'text-brand-purple border-brand-purple' : 'text-gray-500 hover:text-gray-700 border-transparent'} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition">
+                    ${tab}
+                </button>
+            `).join('');
+            
+            document.querySelectorAll('.rep-tab').forEach(tabBtn => {
+                tabBtn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.rep-tab').forEach(btn => btn.classList.remove('text-brand-purple', 'border-brand-purple'));
+                    e.currentTarget.classList.add('text-brand-purple', 'border-brand-purple');
+                    renderTabContent(repId, e.currentTarget.dataset.tab);
+                });
+            });
+
+            renderTabContent(repId, 'info');
+            switchView('rep-detail');
+        }
+        
+        function renderTabContent(repId, tabName) {
+            const rep = mockApiData.reps.find(r => r.id == repId);
+            const content = mockApiData.content[repId];
+            const repPolls = mockApiData.polls.filter(p => p.repId === repId);
+            const container = document.getElementById('rep-tab-content');
+            let html = '';
+
+            switch(tabName) {
+                case 'info':
+                    html = `<div class="bg-white p-6 rounded-lg shadow-md">...</div>`; // Shortened for brevity, full content below
+                    html = `
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="title-font text-2xl text-brand-blue mb-4">About ${rep.name.split(' ')[1]}</h3>
+                            <p class="text-gray-700 leading-relaxed mb-6">${content.bio}</p>
+                            <h4 class="font-bold text-gray-800 mb-2">Committee Assignments</h4>
+                            <ul class="list-disc list-inside text-gray-600">${content.committees.map(c => `<li>${c}</li>`).join('')}</ul>
+                        </div>`;
+                    break;
+                case 'polls':
+                    html = `<div class="space-y-4">...</div>`; // Shortened for brevity
+                    html = `<div class="space-y-4">
+                        ${repPolls.length > 0 ? repPolls.map(poll => {
+                            const isUpcoming = poll.officialVote === null;
+                            return `
+                            <div class="bg-white p-4 rounded-lg shadow-md flex justify-between items-center">
+                                <div>
+                                    <h4 class="font-bold text-brand-blue">${poll.billTitle}</h4>
+                                    <p class="text-sm ${isUpcoming ? 'text-yellow-600' : 'text-gray-500'}">${isUpcoming ? 'Upcoming Vote' : 'Vote Completed'}</p>
+                                </div>
+                                <button data-poll-id="${poll.id}" class="view-poll-btn bg-brand-purple text-white font-bold py-2 px-4 rounded-lg hover:opacity-90 transition text-sm">
+                                    ${isUpcoming ? 'Weigh In' : 'View Results'}
+                                </button>
+                            </div>
+                            `;
+                        }).join('') : `<div class="bg-white p-6 rounded-lg shadow-md text-center text-gray-500">No legislative polls to display.</div>`}
+                    </div>`;
+                    break;
+                case 'forum':
+                    html = `
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="title-font text-2xl text-brand-blue mb-4">Constituent Forum</h3>
+                            <p class="text-gray-500 mb-4 text-sm">A private space for constituents in ${rep.district} to discuss issues. Messages are public within this group.</p>
+                            <div id="forum-messages" class="mb-4 max-h-96 overflow-y-auto space-y-4 p-4 bg-gray-50 rounded-lg border">
+                                <p class="text-gray-400">Loading messages...</p>
+                            </div>
+                            <div class="flex space-x-2">
+                                <input type="text" id="forum-input" placeholder="Write a message..." class="flex-grow px-3 py-2 border rounded-md">
+                                <button id="forum-send-btn" class="bg-brand-purple text-white font-bold py-2 px-4 rounded-lg hover:opacity-90">Send</button>
+                            </div>
+                        </div>`;
+                    listenToForum(repId);
+                    break;
+                case 'contact':
+                    html = `...`; // Shortened for brevity
+                     html = `
+                        <div class="bg-white p-6 rounded-lg shadow-md grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h3 class="title-font text-2xl text-brand-blue mb-4">Contact Information</h3>
+                                <div class="whitespace-pre-wrap text-gray-700">${content.contact}</div>
+                                <div class="flex space-x-4 mt-4">
+                                   <a href="${content.social.website}" class="text-brand-purple hover:underline">Website</a>
+                                   <a href="${content.social.twitter}" class="text-brand-purple hover:underline">Twitter</a>
+                                </div>
+                            </div>
+                             <div>
+                                <h3 class="title-font text-2xl text-brand-blue mb-4">Send a Message</h3>
+                                <div class="text-gray-500 bg-gray-100 p-4 rounded-lg">Official contact form feature is under development. Please use the contact info provided.</div>
+                            </div>
+                        </div>`;
+                    break;
+            }
+            container.innerHTML = html;
+            
+            // Add listeners for dynamically created content
+            document.querySelectorAll('.view-poll-btn').forEach(b => b.addEventListener('click', (e) => openPollModal(e.currentTarget.dataset.pollId)));
+            if(tabName === 'forum') {
+                document.getElementById('forum-send-btn').addEventListener('click', () => postForumMessage(repId));
+                document.getElementById('forum-input').addEventListener('keyup', (e) => { if (e.key === 'Enter') postForumMessage(repId); });
+            }
+        }
+
+        function listenToForum(repId) {
+            const messagesContainer = document.getElementById('forum-messages');
+            const forumCollectionRef = collection(db, `representatives/${repId}/forum`);
+            const q = query(forumCollectionRef, orderBy('timestamp', 'asc'));
+
+            forumUnsubscribe = onSnapshot(q, (querySnapshot) => {
+                if (querySnapshot.empty) {
+                    messagesContainer.innerHTML = '<p class="text-gray-400">No messages yet. Be the first to start the conversation!</p>';
+                    return;
+                }
+                messagesContainer.innerHTML = '';
+                querySnapshot.forEach((doc) => {
+                    const msg = doc.data();
+                    const isCurrentUser = msg.authorId === userId;
+                    const msgElement = document.createElement('div');
+                    msgElement.className = `flex flex-col ${isCurrentUser ? 'items-end' : 'items-start'}`;
+                    msgElement.innerHTML = `
+                        <div class="px-3 py-2 rounded-lg max-w-xs ${isCurrentUser ? 'bg-brand-purple text-white' : 'bg-gray-200 text-brand-dark'}">
+                            ${msg.text}
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">
+                            ${isCurrentUser ? 'You' : `User...${msg.authorId.slice(-4)}`} • ${msg.timestamp ? msg.timestamp.toDate().toLocaleTimeString() : ''}
+                        </p>
+                    `;
+                    messagesContainer.appendChild(msgElement);
+                });
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }, (error) => {
+                console.error("Error listening to forum:", error);
+                messagesContainer.innerHTML = '<p class="text-red-500">Could not load messages.</p>';
+            });
+        }
+
+        async function postForumMessage(repId) {
+            const input = document.getElementById('forum-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            const forumCollectionRef = collection(db, `representatives/${repId}/forum`);
+            await addDoc(forumCollectionRef, {
+                text: text,
+                authorId: userId,
+                timestamp: serverTimestamp()
+            });
+        }
+        
+        function openPollModal(pollId) {
+            const poll = mockApiData.polls.find(p => p.id == pollId);
+            const content = document.getElementById('poll-modal-content');
+            content.innerHTML = `...`; // Details in full code.
+            const isUpcoming = poll.officialVote === null;
+            let resultHtml = '';
+            if (!isUpcoming) {
+                const majorityVote = Object.keys(poll.constituentPoll).reduce((a, b) => poll.constituentPoll[a] > poll.constituentPoll[b] ? a : b);
+                const votedWithMajority = poll.officialVote.toLowerCase() === majorityVote.toLowerCase();
+                resultHtml = `
+                    <div class="border-t pt-6 mt-6">
+                         <h4 class="title-font text-xl text-brand-blue mb-4">Results</h4>
+                         <div class="space-y-4">
+                            <div class="bg-brand-light p-4 rounded-lg"><p class="font-bold">Representative's Vote: <span style="color: ${poll.officialVote === 'Yea' ? 'green' : 'red'};">${poll.officialVote}</span></p></div>
+                             <div class="bg-brand-light p-4 rounded-lg">
+                                <p class="font-bold">Constituent Poll Results:</p>
+                                <div class="flex justify-around mt-2">...</div>
+                             </div>
+                            <div class="p-4 rounded-lg text-center ${votedWithMajority ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}"><p class="font-semibold">Voted ${votedWithMajority ? 'WITH' : 'AGAINST'} the constituent majority.</p></div>
+                         </div>
+                    </div>`;
+            }
+            content.innerHTML = `
+                <h4 class="font-bold text-xl mb-2">${poll.billTitle}</h4>
+                <p class="text-sm text-gray-600 leading-relaxed">${poll.description}</p>
+                <div class="bg-blue-50 border-l-4 border-brand-blue p-4 rounded-r-lg my-6"><p class="font-bold text-brand-blue mb-1">Representative's Stance</p><p class="text-sm text-gray-800 italic">"${poll.repStance}"</p></div>
+                ${isUpcoming ? `<div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3"><button class="flex-1 bg-green-500 text-white font-bold py-3 rounded-lg hover:bg-green-600">Yea</button><button class="flex-1 bg-red-500 text-white font-bold py-3 rounded-lg hover:bg-red-600">Nay</button><button class="flex-1 bg-gray-400 text-white font-bold py-3 rounded-lg hover:bg-gray-500">Abstain</button></div>` : ''}
+                ${resultHtml}
+            `;
+            DOMElements.pollModal.classList.remove('hidden');
+        }
+
+        // --- UI UTILITIES ---
+        function switchView(view) {
+            DOMElements.loader.classList.add('hidden');
+            DOMElements.addressView.classList.add('hidden');
+            DOMElements.mainView.classList.add('hidden');
+            
+            if (view === 'address') DOMElements.addressView.classList.remove('hidden');
+            if (view === 'main') {
+                DOMElements.mainView.classList.remove('hidden');
+                DOMElements.dashboardView.classList.remove('hidden');
+                DOMElements.repDetailView.classList.add('hidden');
+            }
+            if (view === 'rep-detail') {
+                DOMElements.mainView.classList.remove('hidden');
+                DOMElements.dashboardView.classList.add('hidden');
+                DOMElements.repDetailView.classList.remove('hidden');
+            }
+        }
+        
+        function setButtonLoading(isLoading) {
+            if(isLoading) {
+                DOMElements.findRepsBtn.disabled = true;
+                DOMElements.findRepsBtnText.classList.add('hidden');
+                DOMElements.findRepsLoader.classList.remove('hidden');
+            } else {
+                DOMElements.findRepsBtn.disabled = false;
+                DOMElements.findRepsBtnText.classList.remove('hidden');
+                DOMElements.findRepsLoader.classList.add('hidden');
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        DOMElements.findRepsBtn.addEventListener('click', () => {
+            const address = DOMElements.addressInput.value.trim();
+            if (address) {
+                saveUserAddress(address);
+            } else {
+                DOMElements.addressInput.classList.add('border-red-500');
+            }
+        });
+        DOMElements.addressInput.addEventListener('input', () => DOMElements.addressInput.classList.remove('border-red-500'));
+        DOMElements.backBtn.addEventListener('click', () => switchView('main'));
+        DOMElements.closeModalBtn.addEventListener('click', () => DOMElements.pollModal.classList.add('hidden'));
+        DOMElements.pollModal.addEventListener('click', (e) => { if (e.target === DOMElements.pollModal) DOMElements.pollModal.classList.add('hidden'); });
+        DOMElements.settingsBtn.addEventListener('click', () => {
+            if (confirm("This will clear your saved address and return to the entry screen. Proceed?")) {
+                if (userId) {
+                    const userDocRef = doc(db, "users", userId);
+                    setDoc(userDocRef, { address: null }, { merge: true }).then(() => {
+                         switchView('address');
+                         DOMElements.addressInput.value = '';
+                    });
+                }
+            }
+        });
+        
+        // --- INITIALIZE THE APP ---
+        document.addEventListener('DOMContentLoaded', initFirebase);
+    </script>
+</body>
+</html>
